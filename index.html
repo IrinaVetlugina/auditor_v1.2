@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Аудитор смыслов · Матрица 8 Инвариантов V1.2</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --primary: #1a56db;
+      --primary-hover: #1e429f;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+    }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(90deg, var(--primary) 50%, #dbeafe 50%);
+      border: 2px solid var(--primary);
+      flex-shrink: 0;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .field-group {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    textarea, input[type="text"], input[type="date"] {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fafafa;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    textarea:focus, input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1.5px solid transparent;
+    }
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--primary);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: #f9fafb; border-color: var(--primary); }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+    .result-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      min-height: 220px;
+      white-space: pre-wrap;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #1f2937;
+    }
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .tool-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 4px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .tool-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--primary);
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .constructor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .hidden { display: none !important; }
+    .footer-meta {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 4px 0 12px;
+    }
+    @media (max-width: 540px) {
+      .constructor-grid { grid-template-columns: 1fr; }
+      .toolbar { gap: 5px; }
+      .tool-btn { font-size: 10.5px; padding: 8px 2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon"></div>
+        <span>Аудитор · Матрица V1.2</span>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" id="tab1Btn" onclick="switchTab(1)">1. Проверка текста</button>
+        <button class="tab-btn" id="tab2Btn" onclick="switchTab(2)">2. Конструктор условий</button>
+      </div>
+    </div>
+
+    <div class="card" id="panel1">
+      <div class="field-group">
+        <label class="field-label" for="inputText">Текст для анализа</label>
+        <textarea id="inputText" placeholder="Введите утверждение, гипотезу, пункт договора или ответ нейросети...">Устройство однозначно с сообщением или без, так как возможно физически оно получено. Первый взгляд на разблокированный экран становится моментом «измерения», в который происходит определение конечного состояния.</textarea>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-secondary" onclick="loadExample()">↻ Пример</button>
+        <button class="btn btn-primary" id="checkBtn" onclick="runAudit()">▶ Проверить</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Карточка Протокола</label>
+        <div class="result-box" id="outputBox">Нажмите «▶ Проверить», чтобы выполнить разбор по Матрице 8 Инвариантов V1.2...</div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="panel2">
+      <div class="field-label">5-шаговая сборка легальной записи</div>
+      <div class="constructor-grid">
+        <div class="field-group">
+          <label class="field-label">1. Кто / Носитель (Им. σ(O))</label>
+          <input type="text" id="cWho" placeholder="Например: Автор И. В. Ветлугина" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">2. Откуда / Каркас (Род. Ω(T))</label>
+          <input type="text" id="cFrom" placeholder="На основании протокола V1.2" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">3. Чем / Такты (Твор.)</label>
+          <input type="text" id="cTicks" placeholder="Путём контрольного испытания" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">4. Дата сверки t₂</label>
+          <input type="date" id="cDate" />
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">5. Целевой результат / Обязательство (Вин.-Ê)</label>
+        <input type="text" id="cTarget" placeholder="Собрать и проверить Карточку Протокола" />
+      </div>
+      <button class="btn btn-primary" onclick="assembleAndCheck()">▶ Собрать и проверить запись</button>
+    </div>
+
+    <div class="toolbar">
+      <button class="tool-btn" onclick="document.getElementById('fileInput').click()">
+        <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span>Открыть</span>
+      </button>
+      <button class="tool-btn" onclick="copyResult()">
+        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span>Копировать</span>
+      </button>
+      <button class="tool-btn" onclick="pasteInput()">
+        <svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+        <span>Вставить</span>
+      </button>
+      <button class="tool-btn" onclick="saveResult()">
+        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span>Сохранить</span>
+      </button>
+      <button class="tool-btn" onclick="shareResult()">
+        <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span>Поделиться</span>
+      </button>
+    </div>
+
+    <input type="file" id="fileInput" accept=".txt,.md" class="hidden" onchange="openFile(event)" />
+
+    <div class="footer-meta">
+      Матрица инвариантов сборки (8 операторов перехода) · V1.2 · Автор: И. В. Ветлугина · нРИС № 100-292-321
+    </div>
+  </div>
+
+  <script>
+    const WORKER_URL = "https://auditor.polutshe.workers.dev";
+
+    const EXAMPLES = [
+      "Устройство однозначно с сообщением или без, так как возможно физически оно получено. Первый взгляд на разблокированный экран становится моментом «измерения», в который происходит определение конечного состояния.",
+      "Исполнитель обязуется выполнить работы в разумный срок, а система сама одобрит выплату 500 000 рублей без подписания акта.",
+      "Я хочу написать публикацию о том, как работает новый метод."
+    ];
+    let exIdx = 0;
+
+    function switchTab(n) {
+      document.getElementById("tab1Btn").classList.toggle("active", n === 1);
+      document.getElementById("tab2Btn").classList.toggle("active", n === 2);
+      document.getElementById("panel1").classList.toggle("hidden", n !== 1);
+      document.getElementById("panel2").classList.toggle("hidden", n !== 2);
+    }
+
+    function loadExample() {
+      exIdx = (exIdx + 1) % EXAMPLES.length;
+      document.getElementById("inputText").value = EXAMPLES[exIdx];
+    }
+
+    function assembleAndCheck() {
+      const who = document.getElementById("cWho").value.trim();
+      const from = document.getElementById("cFrom").value.trim();
+      const ticks = document.getElementById("cTicks").value.trim();
+      const dt = document.getElementById("cDate").value.trim();
+      const target = document.getElementById("cTarget").value.trim();
+
+      const parts = [];
+      if (who) parts.push(who);
+      if (from) parts.push(from);
+      if (ticks) parts.push(ticks);
+      if (target) parts.push("обязуется: " + target);
+      if (dt) parts.push("в срок до " + dt);
+
+      document.getElementById("inputText").value = parts.join(", ") + ".";
+      switchTab(1);
+      runAudit();
+    }
+
+    async function runAudit() {
+      const text = document.getElementById("inputText").value.trim();
+      const out = document.getElementById("outputBox");
+      const btn = document.getElementById("checkBtn");
+      if (!text) {
+        out.textContent = "Введите текст для проверки.";
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "⏳ Проверка...";
+      out.textContent = "Выполняется разбор по Матрице 8 Инвариантов V1.2...";
+
+      try {
+        const resp = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+        const data = await resp.json();
+        if (!resp.ok || data.error) {
+          out.textContent = "Ошибка сервера: " + (data.error || resp.status);
+        } else {
+          out.textContent = data.card || data.result || JSON.stringify(data, null, 2);
+        }
+      } catch (err) {
+        out.textContent = "Ошибка соединения с сервером (" + WORKER_URL + "): " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "▶ Проверить";
+      }
+    }
+
+    function openFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById("inputText").value = e.target.result;
+        switchTab(1);
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    async function copyResult() {
+      const txt = document.getElementById("outputBox").textContent;
+      await navigator.clipboard.writeText(txt);
+      alert("Карточка Протокола скопирована.");
+    }
+
+    async function pasteInput() {
+      try {
+        const txt = await navigator.clipboard.readText();
+        document.getElementById("inputText").value = txt;
+        switchTab(1);
+      } catch (e) {
+        alert("Разрешите доступ к буферу обмена в браузере.");
+      }
+    }
+
+    function saveResult() {
+      const txt = document.getElementById("outputBox").textContent;
+      const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "protocol_card_v1_2.txt";
+      a.click();
+    }
+
+    async function shareResult() {
+      const txt = document.getElementById("outputBox").textContent;
+      if (navigator.share) {
+        await navigator.share({ title: "Карточка Протокола V1.2", text: txt });
+      } else {
+        copyResult();
+      }
+    }
+  </script>
+</body>
+</html>
